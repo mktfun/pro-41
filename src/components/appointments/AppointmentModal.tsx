@@ -82,6 +82,14 @@ export function AppointmentModal({
     }
     
     try {
+      const normalizedRecurrence = (() => {
+        if (!recurrenceRule) return null;
+        if (recurrenceRule.includes('FREQ=DAILY')) return 'daily';
+        if (recurrenceRule.includes('FREQ=WEEKLY')) return 'weekly';
+        if (recurrenceRule.includes('FREQ=MONTHLY')) return 'monthly';
+        return null;
+      })();
+
       await addAppointment({
         client_id: formData.clientId === 'none' || !formData.clientId ? null : formData.clientId,
         policy_id: formData.policyId === 'none' || !formData.policyId ? null : formData.policyId,
@@ -91,7 +99,8 @@ export function AppointmentModal({
         status: 'Pendente',
         notes: formData.notes.trim() || undefined,
         priority: formData.priority,
-        recurrence_rule: recurrenceRule
+        is_recurring: !!normalizedRecurrence,
+        recurrence_rule: normalizedRecurrence
       });
       
       toast({

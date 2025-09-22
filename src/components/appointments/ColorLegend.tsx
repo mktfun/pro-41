@@ -1,10 +1,9 @@
-
 import { Circle } from 'lucide-react';
 
 export function ColorLegend() {
   const colors = [
     { label: 'Pendente', color: 'bg-blue-500', textColor: 'text-blue-400' },
-    { label: 'Realizado', color: 'bg-green-500', textColor: 'text-green-400' },
+    { label: 'Concluído', color: 'bg-green-500', textColor: 'text-green-400' },
     { label: 'Cancelado', color: 'bg-red-500', textColor: 'text-red-400' },
     { label: 'Atrasado', color: 'bg-gray-500', textColor: 'text-gray-400' }
   ];
