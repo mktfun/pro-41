@@ -39,10 +39,18 @@ export function AppointmentDetailsModal({ appointment, open, onOpenChange }: App
 
     setIsCompleting(true);
     try {
+      const normalizedRecurrence = (() => {
+        if (!recurrenceRule) return null;
+        if (recurrenceRule.includes('FREQ=DAILY')) return 'daily';
+        if (recurrenceRule.includes('FREQ=WEEKLY')) return 'weekly';
+        if (recurrenceRule.includes('FREQ=MONTHLY')) return 'monthly';
+        return null;
+      })();
+
       await updateAppointment(appointment.id, {
         status: 'Concluído',
-        recurrence_rule: recurrenceRule ?? undefined,
-        is_recurring: !!recurrenceRule
+        recurrence_rule: normalizedRecurrence ?? undefined,
+        is_recurring: !!normalizedRecurrence
       });
 
       toast({
