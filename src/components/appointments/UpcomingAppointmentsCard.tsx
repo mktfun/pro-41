@@ -39,10 +39,10 @@ export function UpcomingAppointmentsCard({
 
   const handleMarkAsCompleted = async (appointmentId: string) => {
     try {
-      await updateAppointment(appointmentId, { status: 'Realizado' });
+      await updateAppointment(appointmentId, { status: 'Concluído' });
       toast({
         title: "Sucesso",
-        description: "Agendamento marcado como realizado!"
+        description: "Agendamento marcado como concluído!"
       });
     } catch (error) {
       toast({
@@ -254,7 +254,7 @@ export function UpcomingAppointmentsCard({
                               </Button>
                             </TooltipTrigger>
                             <TooltipContent>
-                              <p>Marcar como realizado</p>
+                              <p>Marcar como concluído</p>
                             </TooltipContent>
                           </Tooltip>
                         </>

@@ -43,6 +43,11 @@ export default function Appointments() {
     const isOverdue = appointmentDateTime < now && appointment.status === 'Pendente';
 
     switch (appointment.status) {
+      case 'Concluído':
+        return {
+          backgroundColor: '#16a34a',
+          borderColor: '#15803d'
+        };
       case 'Realizado':
         return {
           backgroundColor: '#16a34a',

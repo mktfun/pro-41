@@ -121,7 +121,7 @@ export function useSupabaseAppointments() {
       }
 
       const total = data.length;
-      const realizados = data.filter(apt => apt.status === 'Realizado').length;
+      const realizados = data.filter(apt => apt.status === 'Concluído' || apt.status === 'Realizado').length;
       const cancelados = data.filter(apt => apt.status === 'Cancelado').length;
       const pendentes = data.filter(apt => apt.status === 'Pendente').length;
       const taxaComparecimento = total > 0 ? Math.round((realizados / total) * 100) : 0;
@@ -252,7 +252,7 @@ export function useSupabaseAppointments() {
     onSuccess: async (_data, variables) => {
       try {
         const status = (variables?.updates as any)?.status;
-        if (status === 'Realizado' || status === 'Cancelado') {
+        if (status === 'Concluído' || status === 'Realizado' || status === 'Cancelado') {
           await supabase
             .from('notifications')
             .delete()
