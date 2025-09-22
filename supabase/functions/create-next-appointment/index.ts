@@ -41,7 +41,9 @@ serve(async (req) => {
       date: nextDate.toISOString().split('T')[0],
       time: completedAppointment.time,
       status: 'Pendente',
-      parent_appointment_id: completedAppointment.id
+      parent_appointment_id: completedAppointment.id,
+      is_recurring: true,
+      recurrence_rule: completedAppointment.recurrence_rule
     };
 
     const supabaseAdmin = createClient(
