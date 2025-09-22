@@ -1,3 +1,6 @@
+// supabase/functions/create-next-appointment/index.ts
+// VERSÃO FINAL E CORRIGIDA
+
 import { serve } from 'https://deno.land/std@0.177.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { addMonths, addWeeks, addDays } from 'https://esm.sh/date-fns@2.29.3'
@@ -39,11 +42,13 @@ serve(async (req) => {
     const newAppointment = {
       ...newAppointmentData,
       date: nextDate.toISOString().split('T')[0],
-      time: completedAppointment.time,
       status: 'Pendente',
       parent_appointment_id: completedAppointment.id,
+      // ===== A CORREÇÃO CRÍTICA ESTÁ AQUI =====
+      // Garante que o novo agendamento também seja recorrente
       is_recurring: true,
       recurrence_rule: completedAppointment.recurrence_rule
+      // ===========================================
     };
 
     const supabaseAdmin = createClient(
