@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -7,7 +6,7 @@ import { Calendar, Clock, User, FileText, CheckCircle, RotateCcw, X } from 'luci
 import { useSupabaseAppointments } from '@/hooks/useSupabaseAppointments';
 import { useClients } from '@/hooks/useAppData';
 import { useToast } from '@/hooks/use-toast';
-import { format, addDays, addWeeks, addMonths, addYears } from 'date-fns';
+import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { RecurrenceConfig } from './RecurrenceConfig';
 import { AppCard } from '@/components/ui/app-card';
@@ -23,36 +22,17 @@ export function AppointmentDetailsModal({ appointment, open, onOpenChange }: App
   const [isCanceling, setIsCanceling] = useState(false);
   const [showRecurrenceConfig, setShowRecurrenceConfig] = useState(false);
   const [recurrenceRule, setRecurrenceRule] = useState<string | null>(appointment?.recurrence_rule || null);
-  const { updateAppointment, addAppointment } = useSupabaseAppointments();
+  const { updateAppointment } = useSupabaseAppointments();
   const { clients } = useClients();
   const { toast } = useToast();
 
   if (!appointment) return null;
 
   const client = clients.find(c => c.id === appointment.client_id);
-  const isCompleted = appointment.status === 'Realizado';
+  const isCompleted = appointment.status === 'Concluído' || appointment.status === 'Realizado';
   const isCanceled = appointment.status === 'Cancelado';
   const isPending = appointment.status === 'Pendente';
 
-  const calculateNextDate = (currentDate: string, currentTime: string, rule: string) => {
-    const baseDate = new Date(`${currentDate}T${currentTime}`);
-    
-    if (rule.includes('FREQ=DAILY')) {
-      const interval = rule.match(/INTERVAL=(\d+)/);
-      return addDays(baseDate, interval ? parseInt(interval[1]) : 1);
-    } else if (rule.includes('FREQ=WEEKLY')) {
-      const interval = rule.match(/INTERVAL=(\d+)/);
-      return addWeeks(baseDate, interval ? parseInt(interval[1]) : 1);
-    } else if (rule.includes('FREQ=MONTHLY')) {
-      const interval = rule.match(/INTERVAL=(\d+)/);
-      return addMonths(baseDate, interval ? parseInt(interval[1]) : 1);
-    } else if (rule.includes('FREQ=YEARLY')) {
-      const interval = rule.match(/INTERVAL=(\d+)/);
-      return addYears(baseDate, interval ? parseInt(interval[1]) : 1);
-    }
-    
-    return addYears(baseDate, 1);
-  };
 
   const handleConcluirAgendamento = async () => {
     if (!isPending) return;
@@ -60,35 +40,15 @@ export function AppointmentDetailsModal({ appointment, open, onOpenChange }: App
     setIsCompleting(true);
     try {
       await updateAppointment(appointment.id, {
-        status: 'Realizado',
-        recurrence_rule: recurrenceRule
+        status: 'Concluído',
+        recurrence_rule: recurrenceRule ?? undefined,
+        is_recurring: !!recurrenceRule
       });
 
-      if (recurrenceRule) {
-        const nextDate = calculateNextDate(appointment.date, appointment.time, recurrenceRule);
-        
-        await addAppointment({
-          client_id: appointment.client_id,
-          policy_id: appointment.policy_id,
-          title: appointment.title,
-          date: format(nextDate, 'yyyy-MM-dd'),
-          time: format(nextDate, 'HH:mm'),
-          status: 'Pendente',
-          notes: appointment.notes,
-          recurrence_rule: recurrenceRule,
-          parent_appointment_id: appointment.id
-        });
-
-        toast({
-          title: "Sucesso",
-          description: "Agendamento concluído e próximo agendamento criado!"
-        });
-      } else {
-        toast({
-          title: "Sucesso",
-          description: "Agendamento marcado como realizado!"
-        });
-      }
+      toast({
+        title: "Sucesso",
+        description: "Agendamento marcado como concluído!"
+      });
 
       onOpenChange(false);
     } catch (error) {
@@ -132,8 +92,9 @@ export function AppointmentDetailsModal({ appointment, open, onOpenChange }: App
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'Realizado':
+      case 'Concluído':
         return 'bg-green-600 text-green-100';
+      case 'Realizado':
       case 'Cancelado':
         return 'bg-red-600 text-red-100';
       case 'Pendente':
@@ -145,8 +106,9 @@ export function AppointmentDetailsModal({ appointment, open, onOpenChange }: App
 
   const getStatusIcon = (status: string) => {
     switch (status) {
-      case 'Realizado':
+      case 'Concluído':
         return <CheckCircle className="h-5 w-5 text-green-500" />;
+      case 'Realizado':
       case 'Cancelado':
         return <X className="h-5 w-5 text-red-500" />;
       default:
